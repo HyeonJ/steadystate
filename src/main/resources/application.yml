@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: steadystate
+
+server:
+  port: 8080
+
+resilience4j:
+  retry:
+    instances:
+      llm:
+        max-attempts: 3
+        wait-duration: 20ms
+        retry-exceptions:
+          - io.steadystate.llm.LlmRateLimitException
+          - io.steadystate.llm.LlmTimeoutException
+  circuitbreaker:
+    instances:
+      llm:
+        sliding-window-size: 20
+        minimum-number-of-calls: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 1s
+        permitted-number-of-calls-in-half-open-state: 3
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, metrics, prometheus
